@@ -73,7 +73,7 @@ const sendCode = async (email, password, name = '') => {
 
 function verify(email, password) {
   setDir();
-  app.innerHTML = `${DECO}<form class="auth" novalidate>
+  app.innerHTML = `<form class="auth" novalidate>
     <div class="hero"><img src="logo.png" alt=""><h1 class="brand">Social<b>ix</b></h1></div>
     <p class="mute" style="text-align:center;margin-bottom:18px">${t('sentTo')}<br><bdi>${esc(email)}</bdi></p>
     <label class="field">${I.lock}<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="${t('code')}"></label>
@@ -98,10 +98,10 @@ function verify(email, password) {
 
 function auth(signup = false) {
   setDir();
-  app.innerHTML = `${DECO}<form class="auth ${signup ? 'lux' : ''}" novalidate>
+  app.innerHTML = `<form class="auth ${signup ? 'lux' : ''}" novalidate>
     <button type="button" class="lang" data-a="lang">${I.globe}${t('lang')} ▾</button>
     <div class="hero"><img src="logo.png" alt=""><h1 class="brand">Social<b>ix</b></h1></div>
-    ${signup ? `<div class="glass"><h2>${t('welcome')}</h2><p class="sub">${t('tagline')}</p>` : ''}
+    ${signup ? `<div class="glass"><h2>${t('welcome')}</h2>` : ''}
     ${signup ? `<label class="field">${I.user}<input id="nm" maxlength="60" placeholder="${t('name')}" autocomplete="name"></label>` : ''}
     <label class="field">${I.mail}<input id="id" type="email" dir="auto" placeholder="${t('ident')}" autocomplete="username"></label>
     <label class="field">${I.lock}<input id="pw" type="password" placeholder="${t('pass')}" autocomplete="${signup ? 'new-password' : 'current-password'}"><button type="button" data-a="eye">${I.eyeoff}</button></label>

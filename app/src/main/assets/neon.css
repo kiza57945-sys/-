@@ -1,0 +1,37 @@
+/* Neon skin: black, one electric cyan, pink only for alerts and likes. No gradients. */
+:root{--bg:#000;--card:#07090d;--line:#1b2733;--blue:#22e4ff;--pink:#ff2bd6;--mute:#7d8a99;--fg:#f2fbff;--glow:0 0 6px #22e4ffaa,0 0 18px #22e4ff44}
+body,#app,header,#splash,#console,.page,.sheet>div{background:#000}
+.brand b{color:var(--blue);text-shadow:var(--glow)}
+#splash img,.lux .hero img,.hero img{filter:drop-shadow(0 0 10px #22e4ff88)}
+.deco{display:none}
+.field,.glass .field,.input,nav,.tabs,.notice,.picker,#toast,.lang{background:#05070a}
+.glass{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0}
+.glass h2{margin-bottom:18px}
+.glass .field>svg{color:var(--blue)}
+.field,.glass .field,.input{border-radius:10px}
+.field:focus-within,.input:focus{border-color:var(--blue);box-shadow:var(--glow);outline:0}
+.primary,.glass .primary,.btn,.glow{background:#000;color:var(--blue);border:1.5px solid var(--blue);border-radius:10px;box-shadow:var(--glow)}
+.primary:active,.btn:active{background:var(--blue);color:#000}
+.btn.alt,.ghost{background:#000;color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.card,.tabs,.chart,.kpi,.herocard{background:#07090d;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.tabs button{border-radius:8px}
+.tabs button.on{background:none;color:var(--blue);box-shadow:inset 0 -2px 0 var(--blue)}
+nav button.on{color:var(--blue);filter:drop-shadow(0 0 5px #22e4ff)}
+nav .plus span{background:#000;color:var(--blue);border:1.5px solid var(--blue);box-shadow:var(--glow)}
+.av,.ring.add{background:#0b1118}
+.ring{box-shadow:var(--glow)}
+.acts button.liked{color:var(--pink)}
+.badge em{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.bubble{background:#0b1016;border:1px solid var(--line);border-radius:12px}
+.bubble.mine{background:#001d22;border-color:var(--blue)}
+.notice{border-color:var(--blue)}
+.segments button{background:#000;border-color:var(--line);border-radius:8px}
+.segments button.on{background:#000;color:var(--blue);border-color:var(--blue);box-shadow:var(--glow)}
+.herocard{border-color:var(--blue);box-shadow:var(--glow)}
+.herocard b{color:var(--blue);text-shadow:var(--glow)}
+.herocard em{background:none;padding:0;color:var(--mute)}
+.herocard svg path{stroke:var(--blue)}.herocard svg path:first-child{stroke:none;fill:#22e4ff14}
+.kpi span{color:var(--blue)}.kpi span svg{width:20px;height:20px}
+.chart rect{filter:drop-shadow(0 0 3px currentColor)}
+.switch input:checked+i{background:var(--blue);box-shadow:var(--glow)}
+.tag{background:none;border:1px solid var(--blue);color:var(--blue)}.tag.red{background:none;border-color:var(--pink);color:var(--pink)}

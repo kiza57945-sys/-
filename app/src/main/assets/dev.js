@@ -18,17 +18,17 @@ const panels = {
     const num = n => Number(n).toLocaleString('en');
     const max = Math.max(1, ...o.days.map(d => d.users));
     const line = o.days.map((d, i) => `${i ? 'L' : 'M'}${i * 300 / 13} ${56 - d.users / max * 50}`).join('');
-    const tile = ([l, k, e, c]) => `<div class="kpi" style="--c:${c}"><span>${e}</span><b>${num(o[k])}</b><small>${t(l)}</small></div>`;
+    const tile = ([l, k, e]) => `<div class="kpi"><span>${I[e]}</span><b>${num(o[k])}</b><small>${t(l)}</small></div>`;
     return `<div class="herocard"><small>${t('total')}</small><b>${num(o.users)}</b><em>+${num(o.new_today)} ${t('today')}</em>
       <svg viewBox="0 0 300 60" preserveAspectRatio="none" style="stroke:none"><path d="${line}L300 60L0 60Z" fill="#ffffff26"/><path d="${line}" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
-      <div class="kpis">${[['active', 'active', '🟢', '#22c98a'], ['posts', 'posts', '📝', '#3b82f6'], ['commentsN', 'comments', '💬', '#8b5cf6'], ['reactions', 'likes', '❤️', '#f43f5e'], ['msgs', 'messages', '✉️', '#06b6d4'], ['open', 'reports', '🚩', '#f59e0b']].map(tile).join('')}</div>
-      <h3>${t('growth')}</h3>${chart(o.days, 'users', '#3b82f6')}${chart(o.days, 'posts', '#22c98a')}`;
+      <div class="kpis">${[['active', 'active', 'user'], ['posts', 'posts', 'image'], ['commentsN', 'comments', 'chat'], ['reactions', 'likes', 'heart'], ['msgs', 'messages', 'share'], ['open', 'reports', 'bell']].map(tile).join('')}</div>
+      <h3>${t('growth')}</h3>${chart(o.days, 'users', '#22e4ff')}${chart(o.days, 'posts', '#ff2bd6')}`;
   },
   async users() { return `<input class="input" id="dq" placeholder="${t('find')}"><div id="dlist">${(await rpc('dev_users', { q:'' })).map(userRow).join('')}</div>`; },
   async reports() {
     const list = await rpc('dev_reports');
-    return list.map(r => `<div class="card"><small>${t('reportedBy')} ${esc(r.reporter)} · ${ago(r.created_at)}</small><div class="text" dir="auto">🚩 ${esc(r.reason)}</div><div class="quote"><b>${esc(r.author)}</b><div dir="auto">${esc(r.body)}</div>${r.image_url ? `<img class="pimg" src="${esc(r.image_url)}" alt="">` : ''}</div>
-      <div class="chips"><button class="danger" data-a="resolve" data-i="${r.id}" data-x="1">${t('remove')}</button><button data-a="resolve" data-i="${r.id}">${t('dismiss')}</button></div></div>`).join('') || `<div class="empty">🎉 ${t('empty')}</div>`;
+    return list.map(r => `<div class="card"><small>${t('reportedBy')} ${esc(r.reporter)} · ${ago(r.created_at)}</small><div class="text" dir="auto">${esc(r.reason)}</div><div class="quote"><b>${esc(r.author)}</b><div dir="auto">${esc(r.body)}</div>${r.image_url ? `<img class="pimg" src="${esc(r.image_url)}" alt="">` : ''}</div>
+      <div class="chips"><button class="danger" data-a="resolve" data-i="${r.id}" data-x="1">${t('remove')}</button><button data-a="resolve" data-i="${r.id}">${t('dismiss')}</button></div></div>`).join('') || `<div class="empty">${t('empty')}</div>`;
   },
   async control() {
     const c = await run(sb.from('app_settings').select('*').single());
