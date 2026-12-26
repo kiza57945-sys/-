@@ -39,7 +39,10 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !HOST.equals(r.getUrl().getHost());
+                if (HOST.equals(r.getUrl().getHost())) return false;
+                // links to our GitHub releases open in the phone's browser
+                if ("github.com".equals(r.getUrl().getHost())) startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));
+                return true;
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -58,7 +61,9 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl("https://" + HOST + "/index.html");
+        int build = 0;
+        try { build = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignored) { }
+        web.loadUrl("https://" + HOST + "/index.html?build=" + build);
     }
 
     @Override

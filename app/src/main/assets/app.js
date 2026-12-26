@@ -67,7 +67,7 @@ const sendCode = async (email, password, name = '') => {
   const r = await fetch(`${URL_}/functions/v1/signup`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY }, body:JSON.stringify({ email, password, name }) });
   const j = await r.json().catch(() => ({}));
   if (r.ok) return true;
-  toast(t(['setup', 'wait', 'exists', 'mail', 'short'].includes(j.error) ? j.error : 'err'));
+  toast(t(['closed', 'setup', 'wait', 'exists', 'mail', 'short'].includes(j.error) ? j.error : 'err'));
   return false;
 };
 
@@ -142,6 +142,7 @@ async function start() {
   me = session.user.id;
   try { profile = await run(sb.from('profiles').select('*').eq('id', me).single()); }
   catch { await sb.auth.signOut(); return auth(); }
+  if (!(await gate())) return;
   go('home');
 }
 
@@ -153,7 +154,7 @@ async function go(to, arg) {
   const item = (id, icon, label, extra = '') => `<button class="${tab === id ? 'on' : ''}" data-a="go" data-to="${id}"><span class="badge">${icon}${extra}</span>${label}</button>`;
   const title = { friends:t('friends'), explore:t('explore'), notifs:t('notifs'), profile:t('profile') }[tab];
   app.innerHTML = `<header><div class="top">${title ? `<h2>${title}</h2>` : '<h1 class="brand">Social<b>ix</b></h1>'}
-    <button data-a="go" data-to="explore" aria-label="${t('search')}">${I.search}</button><button class="badge" data-a="go" data-to="notifs" aria-label="${t('notifs')}">${I.bell}${bell}</button></div>
+    <button data-a="inbox" aria-label="${t('messages')}">${I.chat}</button><button data-a="go" data-to="explore" aria-label="${t('search')}">${I.search}</button><button class="badge" data-a="go" data-to="notifs" aria-label="${t('notifs')}">${I.bell}${bell}</button></div>
     <div class="tabs">${item('home', I.home, t('home'))}${item('friends', I.friends, t('friends'))}${item('explore', I.compass, t('explore'))}${item('profile', I.grid, t('more'))}</div></header>
     <main><div class="empty"><span class="spin" style="display:inline-block;margin:0"></span></div></main>
     <nav>${item('home', I.home, t('home'))}${item('friends', I.friends, t('friends'))}<button class="plus" data-a="compose" aria-label="${t('newPost')}"><span>${I.plus}</span></button>${item('notifs', I.bell, t('notifs'), bell)}${item('profile', I.user, t('profile'))}</nav>`;
@@ -165,13 +166,13 @@ async function go(to, arg) {
 const refresh = () => go(tab, tab === 'profile' ? viewing : undefined);
 
 /* ---------- views ---------- */
-const POST = '*, author:profiles!posts_user_id_fkey(*), likes(user_id), comments(count)';
+const POST = '*, author:profiles!posts_user_id_fkey(*), likes(user_id,reaction), comments(count), saved(user_id)';
 const postCard = p => {
-  const mine = p.likes.some(l => l.user_id === me);
+  const mine = p.likes.find(l => l.user_id === me);
   return `<article class="card" data-id="${p.id}"><div class="row"><button data-a="user" data-u="${p.user_id}">${av(p.author)}</button><div class="grow">${who(p.author)}<small>${ago(p.created_at)}</small></div>
-    ${p.user_id === me ? `<button data-a="delpost" aria-label="${t('del')}">${I.trash}</button>` : ''}</div>
+    <button class="dots" data-a="menu" data-u="${p.user_id}" data-saved="${p.saved?.length ? 1 : ''}" aria-label="${t('more')}">⋯</button></div>
     ${p.body ? `<div class="text" dir="auto">${esc(p.body)}</div>` : ''}${p.image_url ? `<img class="pimg" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}
-    <div class="acts"><button data-a="like" class="${mine ? 'liked' : ''}">${I.heart}<span>${p.likes.length}</span></button><button data-a="comments">${I.chat}<span>${p.comments[0]?.count || 0}</span></button><button data-a="share">${I.share}${t('share')}</button></div></article>`;
+    <div class="acts"><button data-a="like" class="${mine ? 'liked' : ''}"><i>${mine ? EMOJI[mine.reaction] : I.heart}</i><span>${p.likes.length}</span></button><button data-a="comments">${I.chat}<span>${p.comments[0]?.count || 0}</span></button><button data-a="share">${I.share}${t('share')}</button></div></article>`;
 };
 const feed = posts => posts.length ? posts.map(postCard).join('') : `<div class="empty">${t('empty')}</div>`;
 
@@ -194,7 +195,7 @@ const views = {
       run(sb.from('stories').select('*, author:profiles!stories_user_id_fkey(*)').gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending:false }).limit(60))
     ]);
     stories = st;
-    return `<div class="stories"><button data-a="addstory"><span class="ring add">${I.plus}</span><span class="t">${t('addStory')}</span></button>
+    return `${banner()}<div class="stories"><button data-a="addstory"><span class="ring add">${I.plus}</span><span class="t">${t('addStory')}</span></button>
       ${st.map((s, i) => `<button data-a="story" data-i="${i}"><span class="ring">${av(s.author)}</span><span class="t">${esc(s.author.name)}</span></button>`).join('')}</div>
       <button class="card row" style="width:100%" data-a="compose">${av(profile)}<span class="grow mute">${t('mind')}</span>${I.image}</button>${feed(posts)}`;
   },
@@ -220,7 +221,7 @@ const views = {
       relations()
     ]);
     return `<div class="profile">${av(p)}${who(p)}<p class="text mute" dir="auto">${esc(p.bio)}</p>
-      ${id === me ? `<button class="btn" data-a="edit">${t('edit')}</button> <button class="btn alt" data-a="lang">${lang === 'ar' ? 'English' : 'العربية'}</button> <button class="btn alt" data-a="logout">${t('logout')}</button>` : friendBtns(id, rel.get(id))}</div>${feed(posts)}`;
+      ${id === me ? `<button class="btn" data-a="edit">${t('edit')}</button> <button class="btn alt" data-a="lang">${lang === 'ar' ? 'English' : 'العربية'}</button> <button class="btn alt" data-a="logout">${t('logout')}</button>` : friendBtns(id, rel.get(id))}${profileExtras(id, rel.get(id), p)}</div>${feed(posts)}`;
   }
 };
 async function people(q) {
@@ -314,14 +315,7 @@ const actions = {
   async logout() { await sb.auth.signOut(); me = profile = null; auth(); },
   async addstory() { const f = await pick(); if (!f) return; await run(sb.from('stories').insert({ image_url: await upload(f) })); go('home'); },
   story(el) { viewStory(+el.dataset.i); },
-  async like(el) {
-    const post = el.closest('article').dataset.id, on = el.classList.contains('liked'), n = el.querySelector('span');
-    el.disabled = true;
-    try {
-      await run(on ? sb.from('likes').delete().eq('post_id', post).eq('user_id', me) : sb.from('likes').insert({ post_id:+post }));
-      el.classList.toggle('liked'); n.textContent = +n.textContent + (on ? -1 : 1);
-    } finally { el.disabled = false; }
-  },
+  like(el) { return react(el, el.classList.contains('liked') ? null : 'like'); },
   comments(el) { return comments(+el.closest('article').dataset.id); },
   async share(el) {
     const a = el.closest('article'), text = a.querySelector('.text')?.textContent || a.querySelector('.pimg')?.src;
@@ -358,8 +352,8 @@ app.addEventListener('input', e => {
 
 // Android back button: returns false when the app may close
 window.onBack = () => {
-  const layer = document.querySelector('.viewer, .sheet');
-  if (layer) { layer.remove(); return true; }
+  const layer = document.querySelector('.viewer, .sheet, .page:last-of-type');
+  if (layer) { layer.remove(); onClose(); return true; }
   if (me && tab !== 'home') { go('home'); return true; }
   return false;
 };
