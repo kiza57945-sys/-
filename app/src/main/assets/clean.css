@@ -1,0 +1,37 @@
+/* Flat neutral dark, one brand blue. No glow, gradients or decorative borders. */
+:root{--bg:#18191a;--card:#242526;--line:#3a3b3c;--blue:#2e7cf6;--mute:#b0b3b8;--fg:#e4e6eb}
+body{background:#18191a}
+#app,#splash,#console,.page,.sheet>div{background:var(--bg)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding-bottom:0}
+.deco{display:none}
+.glass{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0}
+.glass h2{margin-bottom:18px}.glass .field>svg{color:var(--mute)}
+.lux .hero img,.hero img{filter:none}
+.field,.glass .field,.input{background:#242526;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.field:focus-within,.glass .field:focus-within,.input:focus{border-color:var(--blue);box-shadow:none;outline:0}
+.primary,.glass .primary,.btn,.glow{background:var(--blue);color:#fff;border:0;border-radius:8px;box-shadow:none;font-weight:600}
+.btn.alt,.ghost{background:var(--line);color:var(--fg);border:0;border-radius:8px}
+main{padding-inline:0}
+main>.card,main>article,main>div:not(.stories):not(.empty),main>h3,main>.btn,main>.input,main>.notice{margin-inline:0}
+main .card{border-radius:0;margin-top:8px;padding:12px 14px}
+main>.stories{background:var(--card);padding:12px 14px}
+main>h3,main>.btn,main>.input,main #results{margin-inline:14px}main>.input{width:calc(100% - 28px)}
+main .pimg{border-radius:0;width:calc(100% + 28px);max-width:none;margin-inline:-14px}
+.tabs{background:none;border-radius:0;padding:0;margin-top:8px}
+.tabs button{border-radius:0;color:var(--mute);border-bottom:3px solid transparent;padding:8px 0}
+.tabs button.on{background:none;color:var(--blue);border-bottom-color:var(--blue)}
+nav{background:var(--card);border-color:var(--line)}
+nav .plus span{width:44px;height:32px;border-radius:8px}
+.av{background:#4e4f50}
+.ring.add{background:var(--line)}
+.acts{border-top:1px solid var(--line);padding-top:8px;justify-content:space-around}
+.acts button{color:var(--mute)}.acts button.liked{color:var(--blue)}
+.bubble{background:var(--line)}.bubble.mine{background:var(--blue)}
+.notice{background:var(--card);border:0;border-inline-start:3px solid var(--blue);border-radius:0}
+.segments button{background:none;border:0;border-radius:8px;color:var(--mute)}
+.segments button.on{background:#2e7cf626;color:var(--blue)}
+.herocard,.chart,.kpi{background:var(--card);border:0;border-radius:8px;box-shadow:none}
+.herocard b{color:var(--fg);font-size:40px}.herocard em{background:none;padding:0;color:var(--mute)}
+.herocard svg path{stroke:var(--blue)}.herocard svg path:first-child{stroke:none;fill:#2e7cf61f}
+.kpi span{color:var(--mute)}.kpi span svg{width:20px;height:20px}
+.tag{background:var(--line)}

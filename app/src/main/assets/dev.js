@@ -22,7 +22,7 @@ const panels = {
     return `<div class="herocard"><small>${t('total')}</small><b>${num(o.users)}</b><em>+${num(o.new_today)} ${t('today')}</em>
       <svg viewBox="0 0 300 60" preserveAspectRatio="none" style="stroke:none"><path d="${line}L300 60L0 60Z" fill="#ffffff26"/><path d="${line}" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
       <div class="kpis">${[['active', 'active', 'user'], ['posts', 'posts', 'image'], ['commentsN', 'comments', 'chat'], ['reactions', 'likes', 'heart'], ['msgs', 'messages', 'share'], ['open', 'reports', 'bell']].map(tile).join('')}</div>
-      <h3>${t('growth')}</h3>${chart(o.days, 'users', '#22e4ff')}${chart(o.days, 'posts', '#ff2bd6')}`;
+      <h3>${t('growth')}</h3>${chart(o.days, 'users', '#2e7cf6')}${chart(o.days, 'posts', '#8a8d91')}`;
   },
   async users() { return `<input class="input" id="dq" placeholder="${t('find')}"><div id="dlist">${(await rpc('dev_users', { q:'' })).map(userRow).join('')}</div>`; },
   async reports() {
