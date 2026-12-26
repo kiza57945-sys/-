@@ -15,8 +15,14 @@ const userRow = u => `<div class="card user"><div class="row">${av(u)}<div class
 const panels = {
   async overview() {
     const o = await rpc('dev_overview');
-    const kpi = [['total', 'users', '👥'], ['today', 'new_today', '✨'], ['active', 'active', '🟢'], ['posts', 'posts', '📝'], ['commentsN', 'comments', '💬'], ['reactions', 'likes', '❤️'], ['msgs', 'messages', '✉️'], ['open', 'reports', '🚩'], ['suspended', 'banned', '⛔']];
-    return `<div class="kpis">${kpi.map(([l, k, e]) => `<div class="kpi"><span>${e}</span><b>${Number(o[k]).toLocaleString('en')}</b><small>${t(l)}</small></div>`).join('')}</div><h3>${t('growth')}</h3>${chart(o.days, 'users', '#3b82f6')}${chart(o.days, 'posts', '#22c98a')}`;
+    const num = n => Number(n).toLocaleString('en');
+    const max = Math.max(1, ...o.days.map(d => d.users));
+    const line = o.days.map((d, i) => `${i ? 'L' : 'M'}${i * 300 / 13} ${56 - d.users / max * 50}`).join('');
+    const tile = ([l, k, e, c]) => `<div class="kpi" style="--c:${c}"><span>${e}</span><b>${num(o[k])}</b><small>${t(l)}</small></div>`;
+    return `<div class="herocard"><small>${t('total')}</small><b>${num(o.users)}</b><em>+${num(o.new_today)} ${t('today')}</em>
+      <svg viewBox="0 0 300 60" preserveAspectRatio="none" style="stroke:none"><path d="${line}L300 60L0 60Z" fill="#ffffff26"/><path d="${line}" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="kpis">${[['active', 'active', '🟢', '#22c98a'], ['posts', 'posts', '📝', '#3b82f6'], ['commentsN', 'comments', '💬', '#8b5cf6'], ['reactions', 'likes', '❤️', '#f43f5e'], ['msgs', 'messages', '✉️', '#06b6d4'], ['open', 'reports', '🚩', '#f59e0b']].map(tile).join('')}</div>
+      <h3>${t('growth')}</h3>${chart(o.days, 'users', '#3b82f6')}${chart(o.days, 'posts', '#22c98a')}`;
   },
   async users() { return `<input class="input" id="dq" placeholder="${t('find')}"><div id="dlist">${(await rpc('dev_users', { q:'' })).map(userRow).join('')}</div>`; },
   async reports() {

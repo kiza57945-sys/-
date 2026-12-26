@@ -1,6 +1,12 @@
 package com.socialix.app;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.os.Build;
+import android.os.Environment;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -41,7 +47,8 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (HOST.equals(r.getUrl().getHost())) return false;
                 // links to our GitHub releases open in the phone's browser
-                if ("github.com".equals(r.getUrl().getHost())) startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));
+                Uri u = r.getUrl();
+                if ("github.com".equals(u.getHost()) && String.valueOf(u.getPath()).startsWith("/kiza57945-sys/-/releases/download/")) update(u);
                 return true;
             }
         });
@@ -60,10 +67,45 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        IntentFilter done = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(installer, done, Context.RECEIVER_EXPORTED);
+        else registerReceiver(installer, done);
         setContentView(web);
         int build = 0;
         try { build = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignored) { }
         web.loadUrl("https://" + HOST + "/index.html?build=" + build);
+    }
+
+    private long updateId = -1;
+
+    /** Downloads the new APK; Android then asks the user to confirm the install. */
+    private void update(Uri apk) {
+        if (updateId != -1) return;
+        DownloadManager.Request q = new DownloadManager.Request(apk)
+                .setTitle("Socialix")
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "Socialix-" + System.currentTimeMillis() + ".apk");
+        updateId = ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(q);
+    }
+
+    private final BroadcastReceiver installer = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            if (updateId == -1 || i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -2) != updateId) return;
+            Uri file = ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).getUriForDownloadedFile(updateId);
+            updateId = -1;
+            if (file == null) return;
+            startActivity(new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(file, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+    };
+
+    @Override
+    protected void onDestroy() {
+        unregisterReceiver(installer);
+        super.onDestroy();
     }
 
     @Override

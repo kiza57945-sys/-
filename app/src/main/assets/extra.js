@@ -1,6 +1,6 @@
 const EMOJI = { like:'👍', love:'❤️', haha:'😂', wow:'😮', sad:'😢', angry:'😡' };
-Object.assign(AR, { closed:'التسجيل مغلق حالياً', messages:'الرسائل', message:'مراسلة', noChats:'أضف أصدقاء لتبدأ المحادثة', msg:'اكتب رسالة…', savedPosts:'المحفوظات', savePost:'حفظ المنشور', unsave:'إزالة من المحفوظات', report:'إبلاغ', reason:'ما سبب الإبلاغ؟', reported:'وصل بلاغك', already:'أبلغت عن هذا المنشور من قبل', done:'تم', console:'مركز التحكم', banned:'تم إيقاف حسابك', maint:'التطبيق تحت الصيانة، عد قريباً', update:'يتوفر تحديث جديد', download:'تنزيل' });
-Object.assign(EN, { closed:'Sign-up is closed', messages:'Messages', message:'Message', noChats:'Add friends to start chatting', msg:'Write a message…', savedPosts:'Saved', savePost:'Save post', unsave:'Remove from saved', report:'Report', reason:'Why are you reporting this?', reported:'Report sent', already:'You already reported this', done:'Done', console:'Control Center', banned:'Your account is suspended', maint:'Under maintenance, check back soon', update:'A new version is available', download:'Download' });
+Object.assign(AR, { updating:'يتم تنزيل التحديث…', closed:'التسجيل مغلق حالياً', messages:'الرسائل', message:'مراسلة', noChats:'أضف أصدقاء لتبدأ المحادثة', msg:'اكتب رسالة…', savedPosts:'المحفوظات', savePost:'حفظ المنشور', unsave:'إزالة من المحفوظات', report:'إبلاغ', reason:'ما سبب الإبلاغ؟', reported:'وصل بلاغك', already:'أبلغت عن هذا المنشور من قبل', done:'تم', console:'مركز التحكم', banned:'تم إيقاف حسابك', maint:'التطبيق تحت الصيانة، عد قريباً', update:'يتوفر تحديث جديد', download:'تنزيل' });
+Object.assign(EN, { updating:'Downloading update…', closed:'Sign-up is closed', messages:'Messages', message:'Message', noChats:'Add friends to start chatting', msg:'Write a message…', savedPosts:'Saved', savePost:'Save post', unsave:'Remove from saved', report:'Report', reason:'Why are you reporting this?', reported:'Report sent', already:'You already reported this', done:'Done', console:'Control Center', banned:'Your account is suspended', maint:'Under maintenance, check back soon', update:'A new version is available', download:'Download' });
 
 let settings = {}, newBuild = null, live = null;
 const BUILD = +new URLSearchParams(location.search).get('build') || 0;
@@ -16,13 +16,14 @@ async function gate() {
   if (BUILD && newBuild === null) {
     newBuild = 0;
     fetch('https://api.github.com/repos/kiza57945-sys/-/releases/latest').then(r => r.json())
-      .then(r => { const n = +String(r.tag_name).slice(1); if (n > BUILD) { newBuild = n; if (tab === 'home') go('home'); } }).catch(() => {});
+      .then(r => { const n = +String(r.tag_name).slice(1); if (n > BUILD) { newBuild = n; if (tab === 'home') go('home'); toast(t('updating')); location.href = apkUrl(n); } }).catch(() => {});
   }
   return true;
 }
+const apkUrl = n => `https://github.com/kiza57945-sys/-/releases/download/v${n}/Socialix.apk`;
 const banner = () =>
   (settings.announcement ? `<div class="notice">📣 <span dir="auto">${esc(settings.announcement)}</span></div>` : '') +
-  (newBuild ? `<div class="notice">✨ <span>${t('update')}</span><a class="btn" href="https://github.com/kiza57945-sys/-/releases/download/v${newBuild}/Socialix.apk">${t('download')}</a></div>` : '');
+  (newBuild ? `<div class="notice">✨ <span>${t('update')}</span><a class="btn" href="${apkUrl(newBuild)}">${t('download')}</a></div>` : '');
 
 const profileExtras = (id, r, p) => id === me
   ? `<div class="extras"><button class="btn alt" data-a="saved">🔖 ${t('savedPosts')}</button>${isDev() ? `<button class="btn glow" data-a="console">⚡ ${t('console')}</button>` : ''}</div>`
