@@ -8,7 +8,7 @@ async function devStrip() {
   const sw = (k, label, on) => `<label class="switch"><span>${t(label)}</span><input type="checkbox" data-set="${k}" ${on ? 'checked' : ''}><i></i></label>`;
   return `<div class="card owner"><small>${o.users} ${t('people')} · +${o.new_today} ${t('today')} · ${o.posts} ${t('posts')}</small>
     <input class="input" data-set="announcement" maxlength="500" placeholder="${t('announce')}" value="${esc(c.announcement)}" dir="auto">
-    <div class="switches">${sw('maintenance', 'maintenance', c.maintenance)}${sw('signup_open', 'signups', c.signup_open)}${sw('posting_open', 'posting', c.posting_open)}${sw('bots_enabled', 'bots', c.bots_enabled)}</div></div>
+    <div class="switches">${sw('maintenance', 'maintenance', c.maintenance)}${sw('signup_open', 'signups', c.signup_open)}${sw('posting_open', 'posting', c.posting_open)}</div></div>
     ${reports.length ? `<h3>${t('reportsT')} (${reports.length})</h3>` : ''}${reports.map(r => `<div class="card"><small>${esc(r.reporter)} → ${esc(r.author)}</small><div class="text" dir="auto">${esc(r.reason)}</div><div class="mute" dir="auto">${esc(r.body)}</div>
       <div class="chips"><button class="danger" data-a="resolve" data-i="${r.id}" data-x="1">${t('remove')}</button><button data-a="resolve" data-i="${r.id}">${t('dismiss')}</button></div></div>`).join('')}`;
 }
@@ -18,7 +18,6 @@ views.home = async () => (isDev() ? await devStrip() : '') + await home();
 app.addEventListener('change', async e => {
   if (!e.target.dataset.set) return;
   try {
-    if (e.target.dataset.set === 'bots_enabled') { await rpc('dev_bots', { enabled:e.target.checked }); return toast(t('done')); }
     const c = await run(sb.from('app_settings').select('*').single());
     c[e.target.dataset.set] = e.target.type === 'checkbox' ? e.target.checked : e.target.value.trim();
     await rpc('dev_settings', { p_announcement:c.announcement, p_maintenance:c.maintenance, p_signup:c.signup_open, p_posting:c.posting_open });
