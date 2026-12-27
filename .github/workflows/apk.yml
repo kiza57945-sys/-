@@ -23,4 +23,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk Socialix.apk
-          gh release create "v${{ github.run_number }}" Socialix.apk --title "Socialix 1.${{ github.run_number }}" --notes "" --latest --target "$GITHUB_SHA"
+          (cd app/src/main/assets && zip -q -9 "$GITHUB_WORKSPACE/update.zip" *)
+          printf '{"code":%s,"min_apk":%s,"sha256":"%s"}\n' ${{ github.run_number }} "$(cat ci/min_apk.txt)" "$(sha256sum update.zip | cut -d' ' -f1)" > update.json
+          gh release create "v${{ github.run_number }}" Socialix.apk update.zip update.json --title "Socialix 1.${{ github.run_number }}" --notes "" --latest --target "$GITHUB_SHA"

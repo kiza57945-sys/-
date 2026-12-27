@@ -2,8 +2,9 @@ const EMOJI = { love:'❤️', like:'👍', haha:'😂', wow:'😮', sad:'😢',
 Object.assign(AR, { updating:'يتم تنزيل التحديث…', closed:'التسجيل مغلق حالياً', messages:'الرسائل', message:'مراسلة', noChats:'أضف أصدقاء لتبدأ المحادثة', msg:'اكتب رسالة…', savedPosts:'المحفوظات', savePost:'حفظ المنشور', unsave:'إزالة من المحفوظات', report:'إبلاغ', reason:'ما سبب الإبلاغ؟', reported:'وصل بلاغك', already:'أبلغت عن هذا المنشور من قبل', done:'تم', console:'مركز التحكم', banned:'تم إيقاف حسابك', maint:'التطبيق تحت الصيانة، عد قريباً', update:'يتوفر تحديث جديد', download:'تنزيل' });
 Object.assign(EN, { updating:'Downloading update…', closed:'Sign-up is closed', messages:'Messages', message:'Message', noChats:'Add friends to start chatting', msg:'Write a message…', savedPosts:'Saved', savePost:'Save post', unsave:'Remove from saved', report:'Report', reason:'Why are you reporting this?', reported:'Report sent', already:'You already reported this', done:'Done', console:'Control Center', banned:'Your account is suspended', maint:'Under maintenance, check back soon', update:'A new version is available', download:'Download' });
 
-let settings = {}, newBuild = null, live = null;
-const BUILD = +new URLSearchParams(location.search).get('build') || 0;
+let settings = {}, live = null;
+// set by the app only when an update needs a new APK
+const newBuild = +new URLSearchParams(location.search).get('need') || 0;
 const isDev = () => profile?.role === 'developer';
 
 async function gate() {
@@ -12,11 +13,6 @@ async function gate() {
   if (block) {
     app.innerHTML = `<div class="blocked"><img src="logo.png" alt=""><h2>${block}</h2><button class="btn alt" data-a="logout">${t('logout')}</button></div>`;
     return false;
-  }
-  if (BUILD && newBuild === null) {
-    newBuild = 0;
-    fetch('https://api.github.com/repos/kiza57945-sys/-/releases/latest').then(r => r.json())
-      .then(r => { const n = +String(r.tag_name).slice(1); if (n > BUILD) { newBuild = n; if (tab === 'home') go('home'); toast(t('updating')); location.href = apkUrl(n); } }).catch(() => {});
   }
   return true;
 }
