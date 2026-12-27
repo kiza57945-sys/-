@@ -58,7 +58,7 @@ let me, profile, tab = 'home', unread = 0;
 const toast = m => { const e = $('#toast'); e.textContent = m; e.classList.add('show'); clearTimeout(e.t); e.t = setTimeout(() => e.classList.remove('show'), 2600); };
 const run = async q => { const { data, error } = await q; if (error) { console.error(error); toast(t('err')); throw error; } return data; };
 const av = p => p?.avatar_url ? `<img class="av" src="${esc(p.avatar_url)}" alt="">` : `<span class="av">${esc((p?.name || '?')[0])}</span>`;
-const who = p => `<span class="who">${esc(p.name)}${p.verified ? I.check : ''}</span>`;
+const who = p => `<span class="who">${esc(p.name)}${p.verified ? I.check : ''}${p.is_bot ? '<em class="tag bot">BOT</em>' : ''}</span>`;
 const ago = d => { const s = (Date.now() - new Date(d)) / 1000; if (s < 60) return t('now'); const f = new Intl.RelativeTimeFormat(lang, { numeric:'auto', style:'short' }); return s < 3600 ? f.format(-Math.floor(s/60), 'minute') : s < 86400 ? f.format(-Math.floor(s/3600), 'hour') : f.format(-Math.floor(s/86400), 'day'); };
 
 /* ---------- auth ---------- */

@@ -1,5 +1,5 @@
 /* Flat neutral dark, one brand blue. No glow, gradients or decorative borders. */
-:root{--bg:#18191a;--card:#242526;--line:#3a3b3c;--blue:#2e7cf6;--mute:#b0b3b8;--fg:#e4e6eb}
+:root{--bg:#18191a;--card:#242526;--line:#3a3b3c;--blue:#ff5a47;--mute:#b0b3b8;--fg:#e4e6eb}
 body{background:#18191a}
 #app,#splash,#console,.page,.sheet>div{background:var(--bg)}
 header{background:var(--card);border-bottom:1px solid var(--line);padding-bottom:0}
@@ -29,9 +29,19 @@ nav .plus span{width:44px;height:32px;border-radius:8px}
 .bubble{background:var(--line)}.bubble.mine{background:var(--blue)}
 .notice{background:var(--card);border:0;border-inline-start:3px solid var(--blue);border-radius:0}
 .segments button{background:none;border:0;border-radius:8px;color:var(--mute)}
-.segments button.on{background:#2e7cf626;color:var(--blue)}
+.segments button.on{background:#ff5a4726;color:var(--blue)}
 .herocard,.chart,.kpi{background:var(--card);border:0;border-radius:8px;box-shadow:none}
 .herocard b{color:var(--fg);font-size:40px}.herocard em{background:none;padding:0;color:var(--mute)}
-.herocard svg path{stroke:var(--blue)}.herocard svg path:first-child{stroke:none;fill:#2e7cf61f}
+.herocard svg path{stroke:var(--blue)}.herocard svg path:first-child{stroke:none;fill:#ff5a471f}
 .kpi span{color:var(--mute)}.kpi span svg{width:20px;height:20px}
 .tag{background:var(--line)}
+
+/* brand: coral on charcoal */
+:root{--bg:#141312;--card:#1f1d1b;--line:#34302c;--blue:#ff5a47;--mute:#aaa29a;--fg:#f6f1ea}
+body{background:#141312}
+.switch input:checked+i{background:var(--blue)}
+.segments button.on{background:#ff5a4726}
+.notice{background:var(--card)}
+.ring{border-color:var(--blue)}
+.who svg{fill:var(--blue)}
+.tag.bot{margin-inline-start:4px}

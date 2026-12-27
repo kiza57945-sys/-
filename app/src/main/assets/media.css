@@ -20,6 +20,8 @@
 .reel .side svg{width:30px;height:30px}
 .reel .info{position:absolute;inset-inline:14px 60px;bottom:16px;text-shadow:0 0 6px #000}
 .owner{display:flex;flex-direction:column;gap:4px}
-.switches{display:flex;justify-content:space-between;margin-top:10px}
+.switches{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:10px}
 .switches .switch{display:flex;align-items:center;gap:6px;font-size:13px}
 .owner-row{justify-content:center}
+
+.reel .info div{white-space:pre-line;font-size:13px;overflow-wrap:anywhere}
