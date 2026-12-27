@@ -152,10 +152,10 @@ async function go(to, arg) {
   unread = count || 0;
   const bell = unread ? `<em>${unread > 99 ? '99+' : unread}</em>` : '';
   const item = (id, icon, label, extra = '') => `<button class="${tab === id ? 'on' : ''}" data-a="go" data-to="${id}"><span class="badge">${icon}${extra}</span>${label}</button>`;
-  const title = { friends:t('friends'), explore:t('explore'), notifs:t('notifs'), profile:t('profile') }[tab];
+  const title = { videos:t('videos'), friends:t('friends'), explore:t('explore'), notifs:t('notifs'), profile:t('profile') }[tab];
   app.innerHTML = `<header><div class="top">${title ? `<h2>${title}</h2>` : '<h1 class="brand">Social<b>ix</b></h1>'}
     <button data-a="inbox" aria-label="${t('messages')}">${I.chat}</button><button data-a="go" data-to="explore" aria-label="${t('search')}">${I.search}</button><button class="badge" data-a="go" data-to="notifs" aria-label="${t('notifs')}">${I.bell}${bell}</button></div>
-    <div class="tabs">${item('home', I.home, t('home'))}${item('friends', I.friends, t('friends'))}${item('explore', I.compass, t('explore'))}${item('profile', I.grid, t('more'))}</div></header>
+    <div class="tabs">${item('home', I.home, t('home'))}<button data-a="reels"><span>${I.reel}</span>${t('reels')}</button>${item('videos', I.video, t('videos'))}${item('friends', I.friends, t('friends'))}</div></header>
     <main><div class="empty"><span class="spin" style="display:inline-block;margin:0"></span></div></main>
     <nav>${item('home', I.home, t('home'))}${item('friends', I.friends, t('friends'))}<button class="plus" data-a="compose" aria-label="${t('newPost')}"><span>${I.plus}</span></button>${item('notifs', I.bell, t('notifs'), bell)}${item('profile', I.user, t('profile'))}</nav>`;
   scrollTo(0, 0);
@@ -169,9 +169,9 @@ const refresh = () => go(tab, tab === 'profile' ? viewing : undefined);
 const POST = '*, author:profiles!posts_user_id_fkey(*), likes(user_id,reaction), comments(count), saved(user_id)';
 const postCard = p => {
   const mine = p.likes.find(l => l.user_id === me);
-  return `<article class="card" data-id="${p.id}"><div class="row"><button data-a="user" data-u="${p.user_id}">${av(p.author)}</button><div class="grow">${who(p.author)}<small>${ago(p.created_at)}</small></div>
+  return `<article class="card" data-id="${p.id}" data-pinned="${p.pinned ? 1 : ''}">${p.pinned ? `<small>📌 ${t('pinned')}</small>` : ''}<div class="row"><button data-a="user" data-u="${p.user_id}">${av(p.author)}</button><div class="grow">${who(p.author)}<small>${ago(p.created_at)}</small></div>
     <button class="dots" data-a="menu" data-u="${p.user_id}" data-saved="${p.saved?.length ? 1 : ''}" aria-label="${t('more')}">⋯</button></div>
-    ${p.body ? `<div class="text" dir="auto">${esc(p.body)}</div>` : ''}${p.image_url ? `<img class="pimg" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}
+    ${p.body ? `<div class="text" dir="auto">${esc(p.body)}</div>` : ''}${p.image_url ? `<img class="pimg" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}${p.video_url ? `<video class="pvid" src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>` : ''}
     <div class="acts"><button data-a="like" class="${mine ? 'liked' : ''}"><i>${mine ? EMOJI[mine.reaction] : I.heart}</i><span>${p.likes.length}</span></button><button data-a="comments">${I.chat}<span>${p.comments[0]?.count || 0}</span></button><button data-a="share">${I.share}${t('share')}</button></div></article>`;
 };
 const feed = posts => posts.length ? posts.map(postCard).join('') : `<div class="empty">${t('empty')}</div>`;
@@ -191,7 +191,7 @@ const person = (p, r) => `<div class="card row"><button data-a="user" data-u="${
 const views = {
   async home() {
     const [posts, st] = await Promise.all([
-      run(sb.from('posts').select(POST).order('created_at', { ascending:false }).limit(50)),
+      run(sb.from('posts').select(POST).order('pinned', { ascending:false }).order('created_at', { ascending:false }).limit(50)),
       run(sb.from('stories').select('*, author:profiles!stories_user_id_fkey(*)').gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending:false }).limit(60))
     ]);
     stories = st;
@@ -267,7 +267,7 @@ function compose() {
 
 async function comments(post) {
   const list = await run(sb.from('comments').select('*, author:profiles!comments_user_id_fkey(*)').eq('post_id', post).order('created_at').limit(200));
-  const s = sheet(`<h3>${t('comments')}</h3>${list.map(c => `<div class="card row">${av(c.author)}<div class="grow">${who(c.author)}<div class="text" dir="auto" style="margin:2px 0">${esc(c.body)}</div><small>${ago(c.created_at)}</small></div></div>`).join('') || `<div class="empty">${t('empty')}</div>`}
+  const s = sheet(`<h3>${t('comments')}</h3>${list.map(c => `<div class="card row">${av(c.author)}<div class="grow">${who(c.author)}<div class="text" dir="auto" style="margin:2px 0">${esc(c.body)}</div><small>${ago(c.created_at)}</small></div>${c.user_id === me || isDev() ? `<button data-a="delcomment" data-i="${c.id}" aria-label="${t('del')}">${I.trash}</button>` : ''}</div>`).join('') || `<div class="empty">${t('empty')}</div>`}
     <form class="row"><input class="input grow" maxlength="1000" placeholder="${t('write')}" dir="auto"><button class="btn" style="margin-top:10px">${t('send')}</button></form>`);
   s.querySelector('form').onsubmit = async e => {
     e.preventDefault();
@@ -298,7 +298,7 @@ function editProfile() {
 function viewStory(i) {
   const s = stories[i], v = document.createElement('div');
   v.className = 'viewer';
-  v.innerHTML = `<img src="${esc(s.image_url)}" alt=""><div class="row">${av(s.author)}<div class="grow">${who(s.author)}<small>${ago(s.created_at)}</small></div>${s.user_id === me ? `<button id="ds">${I.trash}</button>` : ''}<button id="cl" style="font-size:28px">✕</button></div>`;
+  v.innerHTML = `<img src="${esc(s.image_url)}" alt=""><div class="row">${av(s.author)}<div class="grow">${who(s.author)}<small>${ago(s.created_at)}</small></div>${s.user_id === me || isDev() ? `<button id="ds">${I.trash}</button>` : ''}<button id="cl" style="font-size:28px">✕</button></div>`;
   app.append(v);
   v.querySelector('#cl').onclick = () => v.remove();
   v.querySelector('#ds')?.addEventListener('click', async () => { if (!confirm(t('sure'))) return; await run(sb.from('stories').delete().eq('id', s.id)); v.remove(); go('home'); });
@@ -315,7 +315,7 @@ const actions = {
   async logout() { await sb.auth.signOut(); me = profile = null; auth(); },
   async addstory() { const f = await pick(); if (!f) return; await run(sb.from('stories').insert({ image_url: await upload(f) })); go('home'); },
   story(el) { viewStory(+el.dataset.i); },
-  like(el) { return react(el, el.classList.contains('liked') ? null : 'like'); },
+  like(el) { return react(el, el.classList.contains('liked') ? null : 'love'); },
   comments(el) { return comments(+el.closest('article').dataset.id); },
   async share(el) {
     const a = el.closest('article'), text = a.querySelector('.text')?.textContent || a.querySelector('.pimg')?.src;

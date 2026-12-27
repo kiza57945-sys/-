@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Environment;
+import android.view.View;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,6 +19,8 @@ public class MainActivity extends Activity {
     private static final String HOST = "app.socialix.local";
     private WebView web;
     private ValueCallback<Uri[]> picking;
+    private View fullscreen;
+    private WebChromeClient.CustomViewCallback fullscreenDone;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -54,10 +57,23 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onShowCustomView(View view, CustomViewCallback cb) {
+                fullscreen = view;
+                fullscreenDone = cb;
+                setContentView(view);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                fullscreen = null;
+                setContentView(web);
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (picking != null) picking.onReceiveValue(null);
                 picking = cb;
-                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(p.getAcceptTypes().length > 0 && p.getAcceptTypes()[0].startsWith("video") ? "video/*" : "image/*");
                 try {
                     startActivityForResult(i, 1);
                 } catch (Exception e) {
@@ -117,6 +133,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (fullscreen != null) {
+            fullscreenDone.onCustomViewHidden();
+            return;
+        }
         web.evaluateJavascript("window.onBack ? window.onBack() : false", handled -> {
             if (!"true".equals(handled)) finish();
         });

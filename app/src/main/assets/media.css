@@ -1,0 +1,25 @@
+.pvid{width:100%;max-height:70dvh;background:#000;margin-top:6px}
+.sheet{z-index:11}
+#stage canvas{max-width:100%;max-height:48dvh;margin:10px auto 0;display:block;border-radius:8px}
+#stage .chips{flex-wrap:nowrap;overflow-x:auto}
+.chips button{flex:none}
+.chips button.on{background:var(--blue);color:#fff}
+.kinds{display:flex;gap:8px;margin-top:10px}
+.kinds button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px}
+.progress{height:26px;background:var(--line);border-radius:8px;overflow:hidden;position:relative;margin-top:12px}
+.progress i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue)}
+.progress span{position:relative;display:block;text-align:center;font-size:13px;line-height:26px}
+#studio .primary{margin-top:14px}
+#reels{background:#000}
+#reels .body{padding:0;scroll-snap-type:y mandatory;display:block}
+.reel{height:100%;scroll-snap-align:start;position:relative}
+.reel video{width:100%;height:100%;object-fit:contain}
+.reel .side{position:absolute;inset-inline-end:10px;bottom:90px;display:flex;flex-direction:column;gap:18px}
+.reel .side button{display:flex;flex-direction:column;align-items:center;gap:2px}
+.reel .side i{font-style:normal;font-size:26px;line-height:28px}
+.reel .side svg{width:30px;height:30px}
+.reel .info{position:absolute;inset-inline:14px 60px;bottom:16px;text-shadow:0 0 6px #000}
+.owner{display:flex;flex-direction:column;gap:4px}
+.switches{display:flex;justify-content:space-between;margin-top:10px}
+.switches .switch{display:flex;align-items:center;gap:6px;font-size:13px}
+.owner-row{justify-content:center}

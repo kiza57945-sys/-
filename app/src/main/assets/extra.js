@@ -1,4 +1,4 @@
-const EMOJI = { like:'👍', love:'❤️', haha:'😂', wow:'😮', sad:'😢', angry:'😡' };
+const EMOJI = { love:'❤️', like:'👍', haha:'😂', wow:'😮', sad:'😢', angry:'😡' };
 Object.assign(AR, { updating:'يتم تنزيل التحديث…', closed:'التسجيل مغلق حالياً', messages:'الرسائل', message:'مراسلة', noChats:'أضف أصدقاء لتبدأ المحادثة', msg:'اكتب رسالة…', savedPosts:'المحفوظات', savePost:'حفظ المنشور', unsave:'إزالة من المحفوظات', report:'إبلاغ', reason:'ما سبب الإبلاغ؟', reported:'وصل بلاغك', already:'أبلغت عن هذا المنشور من قبل', done:'تم', console:'مركز التحكم', banned:'تم إيقاف حسابك', maint:'التطبيق تحت الصيانة، عد قريباً', update:'يتوفر تحديث جديد', download:'تنزيل' });
 Object.assign(EN, { updating:'Downloading update…', closed:'Sign-up is closed', messages:'Messages', message:'Message', noChats:'Add friends to start chatting', msg:'Write a message…', savedPosts:'Saved', savePost:'Save post', unsave:'Remove from saved', report:'Report', reason:'Why are you reporting this?', reported:'Report sent', already:'You already reported this', done:'Done', console:'Control Center', banned:'Your account is suspended', maint:'Under maintenance, check back soon', update:'A new version is available', download:'Download' });
 
@@ -25,9 +25,9 @@ const banner = () =>
   (settings.announcement ? `<div class="notice"><span dir="auto">${esc(settings.announcement)}</span></div>` : '') +
   (newBuild ? `<div class="notice"><span>${t('update')}</span><a class="btn" href="${apkUrl(newBuild)}">${t('download')}</a></div>` : '');
 
-const profileExtras = (id, r, p) => id === me
-  ? `<div class="extras"><button class="btn alt" data-a="saved">${t('savedPosts')}</button>${isDev() ? `<button class="btn glow" data-a="console">${t('console')}</button>` : ''}</div>`
-  : r?.status === 'accepted' ? `<div class="extras"><button class="btn" data-a="chat" data-u="${id}" data-n="${esc(p.name)}">${t('message')}</button></div>` : '';
+const profileExtras = (id, r, p) => (isDev() && id !== me ? devProfile(p) : '') + (id === me
+  ? `<div class="extras"><button class="btn alt" data-a="saved">${t('savedPosts')}</button></div>`
+  : r?.status === 'accepted' ? `<div class="extras"><button class="btn" data-a="chat" data-u="${id}" data-n="${esc(p.name)}">${t('message')}</button></div>` : '');
 
 function page(id, title, body) {
   document.getElementById(id)?.remove();
@@ -104,6 +104,7 @@ Object.assign(actions, {
   menu(el) {
     const card = el.closest('article'), id = +card.dataset.id, own = el.dataset.u === me, kept = !!el.dataset.saved;
     const s = sheet(`<button class="opt" id="sv">${t(kept ? 'unsave' : 'savePost')}</button>${own ? '' : `<button class="opt" id="rp">${t('report')}</button>`}${own || isDev() ? `<button class="opt danger" id="dl">${t('del')}</button>` : ''}`);
+    if (isDev()) devMenu(s, card, el.dataset.u);
     s.querySelector('#sv').onclick = async () => {
       await run(kept ? sb.from('saved').delete().eq('post_id', id).eq('user_id', me) : sb.from('saved').insert({ post_id:id }));
       el.dataset.saved = kept ? '' : 1; s.remove(); toast(t('done'));
